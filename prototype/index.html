@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>팀플랜 화면 시안</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+  <!-- 확인용 메뉴: 실제 서비스에는 들어가지 않는다 -->
+  <div class="viewer">
+    <label class="viewer-label" for="viewer-select">확인용 화면 이동</label>
+    <select id="viewer-select">
+      <option value="login">S1 로그인</option>
+      <option value="signup">S2 가입</option>
+      <option value="teams">S3 내 팀 - 속한 팀 있음</option>
+      <option value="teams-empty">S3 내 팀 - 속한 팀 없음</option>
+      <option value="team-created">S3 내 팀 - 팀을 막 만듦</option>
+      <option value="my">S4 내 업무</option>
+      <option value="my-empty">S4 내 업무 - 맡은 업무 없음</option>
+      <option value="all">S5 팀 전체 업무</option>
+    </select>
+    <label class="viewer-check"><input type="checkbox" id="viewer-same-name"> 같은 이름 예시</label>
+    <span class="viewer-note">예시의 오늘은 6월 26일, 나는 김하나</span>
+  </div>
+
+  <!-- S1 로그인 -->
+  <main class="screen entry" data-screen="login" hidden>
+    <h1 class="service-name">팀플랜</h1>
+    <form class="form" data-go="teams">
+      <h2>로그인</h2>
+      <label class="field">이메일 <input type="email" autocomplete="off"></label>
+      <label class="field">비밀번호 <input type="password" autocomplete="off"></label>
+      <button class="btn btn-primary">로그인</button>
+      <p class="hint">공용 컴퓨터에서는 사용을 마친 뒤 로그아웃해 주세요.</p>
+    </form>
+    <p>처음 오셨나요? <a href="#signup">가입하기</a></p>
+  </main>
+
+  <!-- S2 가입 -->
+  <main class="screen entry" data-screen="signup" hidden>
+    <h1 class="service-name">팀플랜</h1>
+    <form class="form" id="signup-form" data-go="teams-empty">
+      <h2>가입</h2>
+      <label class="field">이메일 (필수) <input type="email" autocomplete="off"></label>
+      <label class="field">비밀번호 (필수) <input type="password" id="signup-password" autocomplete="off"></label>
+      <p class="hint">8자 이상</p>
+      <label class="field">비밀번호 확인 (필수) <input type="password" id="signup-confirm" autocomplete="off" aria-describedby="signup-error"></label>
+      <p class="error" id="signup-error" role="alert"></p>
+      <label class="field">이름 (필수) <input type="text" maxlength="20" autocomplete="off"></label>
+      <p class="hint">20자까지. 이름은 팀원에게 보이고, 이메일은 보이지 않습니다.</p>
+      <button class="btn btn-primary">가입하기</button>
+    </form>
+    <p>이미 가입했나요? <a href="#login">로그인으로</a></p>
+  </main>
+
+  <!-- S3 내 팀 -->
+  <div class="screen" data-screen="teams teams-empty team-created" hidden>
+    <header class="simple-header">
+      <strong>팀플랜</strong>
+      <details class="menu">
+        <summary>김하나</summary>
+        <div class="menu-items"><a href="#login">로그아웃</a></div>
+      </details>
+    </header>
+    <main class="teams">
+      <h1>내 팀</h1>
+
+      <section data-screen="teams">
+        <ul class="team-list">
+          <li><a href="#my">캡스톤 3조</a></li>
+          <li><button type="button" data-notice="예시 업무는 캡스톤 3조에만 있습니다.">데이터 분석 스터디</button></li>
+        </ul>
+      </section>
+
+      <p class="empty" data-screen="teams-empty">아직 참여한 팀이 없습니다. 팀을 만들거나 참여 코드를 입력해 주세요.</p>
+
+      <div class="team-forms" data-screen="teams teams-empty">
+        <form class="form box" data-go="team-created">
+          <h2>팀 만들기</h2>
+          <label class="field">팀 이름 (필수) <input type="text" maxlength="30"></label>
+          <p class="hint">30자까지</p>
+          <button class="btn">팀 만들기</button>
+        </form>
+        <form class="form box" data-go="my">
+          <h2>코드로 참여</h2>
+          <label class="field">참여 코드 (필수) <input type="text" maxlength="8"></label>
+          <p class="hint">팀원에게 받은 영문·숫자 8자리</p>
+          <button class="btn">참여하기</button>
+        </form>
+      </div>
+
+      <section class="box team-created" data-screen="team-created">
+        <h2>캡스톤 3조</h2>
+        <p>이 코드를 팀원에게 알려 주세요.</p>
+        <p class="code">K7MP4XQ9</p>
+        <div class="actions">
+          <button type="button" class="btn" data-notice="코드를 복사했습니다.">코드 복사</button>
+          <a class="btn btn-primary" href="#my-empty">내 업무로 가기</a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- S4, S5가 함께 쓰는 틀 -->
+  <div class="screen workspace" data-screen="my my-empty all" hidden>
+
+    <!-- PC, 태블릿: 왼쪽 메뉴 -->
+    <aside class="sidebar">
+      <a class="team-name" href="#teams">캡스톤 3조</a>
+      <nav class="nav" aria-label="업무 화면">
+        <a href="#my" data-nav="my">내 업무</a>
+        <a href="#all" data-nav="all">팀 전체 업무</a>
+      </nav>
+      <button type="button" class="btn btn-primary" data-open="dialog-create">업무 등록</button>
+      <div class="sidebar-bottom">
+        <button type="button" class="btn-text" data-open="dialog-code">참여 코드</button>
+        <details class="menu menu-up">
+          <summary>김하나</summary>
+          <div class="menu-items"><a href="#login">로그아웃</a></div>
+        </details>
+      </div>
+    </aside>
+
+    <!-- 모바일: 위쪽 -->
+    <header class="mobile-top">
+      <a class="team-name" href="#teams">캡스톤 3조</a>
+      <details class="menu">
+        <summary>김하나</summary>
+        <div class="menu-items">
+          <button type="button" data-open="dialog-code">참여 코드</button>
+          <a href="#login">로그아웃</a>
+        </div>
+      </details>
+    </header>
+
+    <main class="content">
+      <!-- S4 내 업무 -->
+      <section data-screen="my">
+        <header class="content-header">
+          <h1>내 업무</h1>
+          <p id="my-count"></p>
+        </header>
+        <p class="info same-name" hidden>이름이 같은 팀원이 있습니다. 구분할 수 있게 이름을 바꾸는 것을 추천합니다. 개발자에게 요청해 주세요.</p>
+        <div class="tabs" id="my-tabs" role="group" aria-label="상태"></div>
+        <div class="board" id="my-board"></div>
+        <section class="done" id="my-done">
+          <h2>끝난 업무 <span id="my-done-count"></span></h2>
+          <ul class="done-list" id="my-done-list"></ul>
+          <button type="button" class="btn-text" id="my-more" hidden>더 보기</button>
+        </section>
+      </section>
+
+      <section data-screen="my-empty">
+        <header class="content-header"><h1>내 업무</h1></header>
+        <div class="empty">
+          <p>맡은 업무가 없습니다.</p>
+          <div class="actions">
+            <button type="button" class="btn" id="show-unassigned">담당자 없는 업무 보기</button>
+            <button type="button" class="btn" id="show-all">팀 전체 업무 보기</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- S5 팀 전체 업무 -->
+      <section data-screen="all">
+        <header class="content-header"><h1>팀 전체 업무</h1></header>
+        <section class="progress" aria-label="팀 진행률">
+          <h2>팀 진행률</h2>
+          <strong class="progress-rate" id="progress-rate"></strong>
+          <span class="progress-bar" id="progress-bar" aria-hidden="true"></span>
+          <span id="progress-basis"></span>
+        </section>
+        <div class="filter">
+          <label for="filter">담당자</label>
+          <select id="filter"></select>
+          <span class="filter-count" id="all-count"></span>
+          <p class="hint same-name" hidden>이름이 같은 팀원이 있습니다. 구분하려면 해당 팀원에게 이름 변경을 부탁해 주세요.</p>
+        </div>
+        <p class="empty" id="all-none" hidden>조건에 맞는 업무가 없습니다.</p>
+        <div class="tabs" id="all-tabs" role="group" aria-label="상태"></div>
+        <div class="board" id="all-board"></div>
+        <section class="done" id="all-done">
+          <h2>끝난 업무 <span id="all-done-count"></span></h2>
+          <ul class="done-list" id="all-done-list"></ul>
+          <button type="button" class="btn-text" id="all-more" hidden>더 보기</button>
+        </section>
+      </section>
+    </main>
+
+    <!-- P1 업무 상세 패널 -->
+    <aside class="panel" id="panel" aria-label="업무 상세" hidden>
+      <div class="panel-top">
+        <span>업무 상세</span>
+        <a class="btn-text" id="panel-close" href="#my">닫기</a>
+      </div>
+
+      <div id="panel-view">
+        <div class="panel-title">
+          <h2 data-field="title"></h2>
+          <button type="button" class="btn" id="edit-start">수정</button>
+        </div>
+        <p class="panel-description" data-field="description"></p>
+      </div>
+      <form class="form" id="panel-edit" hidden>
+        <label class="field">제목 (필수) <input type="text" maxlength="100" id="edit-title"></label>
+        <label class="field">설명 <textarea rows="4" maxlength="2000" id="edit-description"></textarea></label>
+        <div class="actions">
+          <button type="button" class="btn" id="edit-cancel">취소</button>
+          <button class="btn btn-primary">저장</button>
+        </div>
+      </form>
+
+      <dl class="panel-fields">
+        <div><dt>상태</dt><dd id="panel-status"></dd></div>
+        <div><dt>담당자</dt><dd id="panel-assignee"></dd></div>
+        <div><dt>마감일</dt><dd id="panel-due"></dd></div>
+        <div><dt>크기</dt><dd id="panel-size"></dd></div>
+        <div><dt>등록한 사람</dt><dd data-field="creator"></dd></div>
+      </dl>
+      <p class="hint same-name" id="panel-same-name" hidden>이름이 같은 팀원이 있습니다. 구분하려면 해당 팀원에게 이름 변경을 부탁해 주세요.</p>
+      <p class="hint" id="panel-note"></p>
+
+      <section>
+        <h3>변경 기록</h3>
+        <ul class="log" id="panel-log"></ul>
+      </section>
+
+      <button type="button" class="btn btn-danger" id="panel-discard">폐기</button>
+    </aside>
+
+    <!-- 모바일: 아래쪽 메뉴 -->
+    <nav class="mobile-nav" aria-label="업무 화면">
+      <a href="#my" data-nav="my">내 업무</a>
+      <button type="button" class="btn btn-primary" data-open="dialog-create">업무 등록</button>
+      <a href="#all" data-nav="all">팀 전체 업무</a>
+    </nav>
+  </div>
+
+  <!-- D1 업무 등록 -->
+  <dialog id="dialog-create" aria-labelledby="create-title">
+    <form class="form" method="dialog">
+      <h2 id="create-title">업무 등록</h2>
+      <label class="field">제목 (필수) <input type="text" maxlength="100"></label>
+      <label class="field">설명 <textarea rows="3" maxlength="2000"></textarea></label>
+      <label class="field">담당자
+        <select id="create-assignee"></select>
+      </label>
+      <p class="hint same-name" hidden>이름이 같은 팀원이 있습니다. 구분하려면 해당 팀원에게 이름 변경을 부탁해 주세요.</p>
+      <label class="field">마감일 <input type="date"></label>
+      <label class="field">크기
+        <select><option>작음</option><option selected>보통</option><option>큼</option></select>
+      </label>
+      <div class="actions">
+        <button class="btn">취소</button>
+        <button class="btn btn-primary" data-notice="업무를 등록했습니다.">등록</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- D2 참여 코드 -->
+  <dialog id="dialog-code" aria-labelledby="code-title">
+    <form class="form" method="dialog">
+      <h2 id="code-title">참여 코드</h2>
+      <p>캡스톤 3조</p>
+      <p class="code">K7MP4XQ9</p>
+      <div class="actions">
+        <button class="btn">닫기</button>
+        <button type="button" class="btn" id="code-copy">코드 복사</button>
+      </div>
+      <p class="hint" id="code-copied" role="status"></p>
+    </form>
+  </dialog>
+
+  <!-- D3 마감일 입력 -->
+  <dialog id="dialog-due" aria-labelledby="due-title">
+    <form class="form" method="dialog">
+      <h2 id="due-title">마감일 입력</h2>
+      <p>진행 중으로 바꾸려면 마감일이 필요합니다.</p>
+      <label class="field">마감일 (필수) <input type="date"></label>
+      <div class="actions">
+        <button class="btn">취소</button>
+        <button class="btn btn-primary" data-notice="마감일과 상태를 저장했습니다.">저장하고 진행 중으로</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- D4 폐기 확인 -->
+  <dialog id="dialog-discard" aria-labelledby="discard-title">
+    <form class="form" method="dialog">
+      <h2 id="discard-title">업무를 폐기할까요?</h2>
+      <p><strong id="discard-task"></strong></p>
+      <p>폐기하면 되돌릴 수 없습니다. 업무와 기록은 남고 진행률에서는 빠집니다.</p>
+      <div class="actions">
+        <button class="btn">취소</button>
+        <button class="btn btn-danger-fill" data-notice="업무를 폐기했습니다.">폐기</button>
+      </div>
+    </form>
+  </dialog>
+
+  <p class="notice" id="notice" role="status" hidden></p>
+
+  <!-- 칸반보드의 반복 구조 -->
+  <template id="tpl-tab">
+    <button type="button" class="tab">
+      <span class="tab-name"></span><span class="tab-count"></span><span class="late-count"></span>
+    </button>
+  </template>
+  <template id="tpl-column">
+    <section class="column">
+      <h2 class="column-title"><span class="column-name"></span> <span class="column-count"></span> <span class="late-count"></span></h2>
+      <ul class="cards"></ul>
+    </section>
+  </template>
+  <template id="tpl-card">
+    <li class="card">
+      <p class="card-due"><span class="due-day"></span> <span class="due-left"></span></p>
+      <a class="card-title"></a>
+      <span class="card-assignee"></span>
+      <div class="card-bottom"><span class="card-size"></span><span class="card-status"></span></div>
+    </li>
+  </template>
+  <template id="tpl-done">
+    <li class="done-row">
+      <a class="card-title"></a>
+      <span class="card-assignee"></span>
+      <span class="due-day"></span>
+      <span class="card-size"></span>
+      <span class="card-status"></span>
+    </li>
+  </template>
+
+  <!-- 화면 전환과 예시 데이터. 변경한 내용은 저장하지 않는다 -->
+  <script>
+    const ME = '김하나';
+    // value는 사람을 구분하는 값, name은 화면에 보이는 이름
+    const MEMBERS = [{ value: '김하나', name: '김하나' }, { value: '박준서', name: '박준서' }, { value: '이서연', name: '이서연' }];
+    const SAME_NAME = { value: '김하나-2', name: '김하나' };
+    const TODAY = '2026-06-26';
+    const SIZES = { 작음: 1, 보통: 2, 큼: 3 };
+    const NEXT = {
+      '할 일': ['검토 중', '진행 중'],
+      '검토 중': ['할 일', '진행 중'],
+      '진행 중': ['할 일', '검토 중', '완료', '중단'],
+      '중단': ['진행 중'],
+      '완료': ['진행 중'],
+      '폐기': []
+    };
+
+    // 먼저 등록한 순서. ended는 끝난 업무의 순서에 쓴다
+    const TASKS = [
+      { id: 1, title: '주제 정하기', description: '후보 세 개 중 하나를 고른다.', assignee: '김하나', due: '2026-06-12', status: '완료', size: '보통', creator: '김하나', ended: '2026-06-12',
+        log: ['6월 12일 17:30 · 김하나 · 상태: 진행 중 → 완료', '6월 9일 10:05 · 김하나 · 상태: 할 일 → 진행 중'] },
+      { id: 2, title: '자료 조사', description: '관련 논문과 기사를 정리한다.', assignee: '박준서', due: '2026-06-18', status: '완료', size: '큼', creator: '김하나', ended: '2026-06-17',
+        log: ['6월 17일 21:12 · 박준서 · 상태: 진행 중 → 완료', '6월 13일 09:40 · 박준서 · 상태: 할 일 → 진행 중'] },
+      { id: 3, title: '설문 정리', description: '설문 응답을 표로 정리한다.', assignee: '김하나', due: '2026-06-24', status: '진행 중', size: '작음', creator: '김하나',
+        log: ['6월 22일 14:10 · 김하나 · 상태: 할 일 → 진행 중'] },
+      { id: 4, title: '인터뷰 질문 작성', description: '대상자가 정해지면 다시 시작한다.', assignee: '박준서', due: '2026-06-25', status: '중단', size: '보통', creator: '이서연',
+        log: ['6월 23일 11:20 · 박준서 · 상태: 진행 중 → 중단', '6월 20일 16:00 · 박준서 · 상태: 할 일 → 진행 중'] },
+      { id: 5, title: '발표 자료 만들기', description: '10분 발표 분량으로 만든다. 설문 결과를 넣는다.', assignee: '김하나', due: '2026-06-26', status: '진행 중', size: '큼', creator: '박준서',
+        log: ['6월 23일 15:02 · 김하나 · 상태: 할 일 → 진행 중', '6월 22일 18:45 · 이서연 · 크기: 보통 → 큼', '6월 22일 18:44 · 이서연 · 담당자: 없음 → 김하나'] },
+      { id: 6, title: '홍보 문구 정하기', description: '홍보를 할지 회의에서 먼저 정한다.', assignee: '이서연', due: '2026-06-30', status: '검토 중', size: '작음', creator: '이서연',
+        log: ['6월 24일 13:30 · 이서연 · 상태: 할 일 → 검토 중'] },
+      { id: 7, title: '발표 장소 예약', description: '', assignee: '', due: '2026-06-30', status: '할 일', size: '작음', creator: '이서연', log: [] },
+      { id: 8, title: '핵심 화면 개발', description: '로그인과 목록 화면을 먼저 만든다.', assignee: '이서연', due: '2026-07-02', status: '진행 중', size: '큼', creator: '이서연',
+        log: ['6월 21일 10:15 · 이서연 · 상태: 할 일 → 진행 중'] },
+      { id: 9, title: '회의록 정리', description: '', assignee: '김하나', due: '', status: '할 일', size: '작음', creator: '박준서', log: [] },
+      { id: 10, title: '참고 서비스 조사', description: '비슷한 서비스 세 개를 비교한다.', assignee: '', due: '', status: '할 일', size: '보통', creator: '김하나', log: [] },
+      { id: 11, title: '홍보 영상 제작', description: '일정이 부족해 하지 않기로 했다.', assignee: '김하나', due: '2026-06-28', status: '폐기', size: '큼', creator: '이서연', ended: '2026-06-23',
+        log: ['6월 23일 19:00 · 김하나 · 상태: 검토 중 → 폐기', '6월 21일 12:30 · 김하나 · 상태: 할 일 → 검토 중'] },
+      { id: 12, title: '역할 나누기', description: '', assignee: '이서연', due: '2026-06-10', status: '완료', size: '작음', creator: '이서연', ended: '2026-06-10',
+        log: ['6월 10일 18:20 · 이서연 · 상태: 진행 중 → 완료', '6월 9일 11:00 · 이서연 · 상태: 할 일 → 진행 중'] },
+      { id: 13, title: '외부 인터뷰 섭외', description: '대상자를 구하지 못했다.', assignee: '박준서', due: '', status: '폐기', size: '보통', creator: '박준서', ended: '2026-06-15',
+        log: ['6월 15일 20:05 · 박준서 · 상태: 할 일 → 폐기'] },
+      { id: 14, title: '포스터 만들기', description: '', assignee: '이서연', due: '', status: '폐기', size: '보통', creator: '김하나', ended: '2026-06-11',
+        log: ['6월 11일 09:15 · 이서연 · 상태: 할 일 → 폐기'] }
+    ];
+
+    const $ = id => document.getElementById(id);
+    const isDone = t => t.status === '완료' || t.status === '폐기';
+    const el = (tag, className, text) => {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text) node.textContent = text;
+      return node;
+    };
+    const daysLeft = t => Math.round((Date.parse(t.due) - Date.parse(TODAY)) / 86400000);
+    const dayText = t => t.due ? `${+t.due.slice(5, 7)}월 ${+t.due.slice(8)}일` : '마감일 없음';
+    const leftText = t => {
+      if (!t.due || isDone(t)) return '';
+      const n = daysLeft(t);
+      return n < 0 ? `${-n}일 지연` : n === 0 ? '오늘 마감' : `${n}일 남음`;
+    };
+    const isLate = t => !!t.due && !isDone(t) && daysLeft(t) < 0;
+    const isToday = t => !!t.due && !isDone(t) && daysLeft(t) === 0;
+
+    function notify(message) {
+      $('notice').textContent = `${message} (예시 화면이라 실제로 바뀌지 않습니다)`;
+      $('notice').hidden = false;
+      clearTimeout(notify.timer);
+      notify.timer = setTimeout(() => { $('notice').hidden = true; }, 3500);
+    }
+
+    function cells(filled, total) {
+      const box = el('span', 'cells');
+      box.setAttribute('aria-hidden', 'true');
+      for (let i = 0; i < total; i++) box.append(el('span', i < filled ? 'cell is-filled' : 'cell'));
+      return box;
+    }
+
+    function sizeNode(t) {
+      const box = el('span', 'size');
+      box.append(cells(SIZES[t.size], 3), el('span', '', t.size));
+      return box;
+    }
+
+    function statusNode(t, editable) {
+      if (!editable || !NEXT[t.status].length) {
+        const badge = el('span', 'status', t.status);
+        badge.dataset.status = t.status;
+        return badge;
+      }
+      const select = el('select', 'status');
+      select.dataset.status = t.status;
+      select.setAttribute('aria-label', `${t.title} 상태`);
+      [t.status, ...NEXT[t.status]].forEach(s => select.append(new Option(s === '완료' ? '✓ 완료' : s, s)));
+      select.onchange = () => {
+        const next = select.value;
+        select.value = t.status;
+        if (next === '진행 중' && !t.due) $('dialog-due').showModal();
+        else notify(`'${t.title}' 업무를 ${next}${next === '완료' || next === '할 일' ? '로' : '으로'} 바꿨습니다.`);
+      };
+      return select;
+    }
+
+    // 보드의 열. 끝난 업무는 열이 아니라 보드 아래에 두고, 좁은 화면에서는 마지막 탭이 된다
+    const COLUMNS = ['할 일', '검토 중', '진행 중', '중단'];
+    const DONE = '끝난 업무';
+    const activeTab = {}; // 화면별로 보고 있는 탭
+    const DONE_LIMIT = 5;
+    const showAllDone = {}; // [더 보기]를 누른 화면
+
+    const memberOptions = () => MEMBERS.map(m => new Option(m.value === ME ? `${m.name} (나)` : m.name, m.value));
+
+    function drawMembers() {
+      const picked = $('filter').value;
+      $('filter').replaceChildren(new Option('전체', ''), ...memberOptions(), new Option('담당자 없음', '없음'));
+      $('filter').value = picked;
+      if ($('filter').selectedIndex < 0) $('filter').value = '';
+      $('create-assignee').replaceChildren(new Option('없음', ''), ...memberOptions());
+      document.querySelectorAll('.same-name').forEach(n => { n.hidden = !MEMBERS.includes(SAME_NAME); });
+    }
+
+    const lateText = tasks => {
+      const n = tasks.filter(isLate).length;
+      return n ? `지연 ${n}` : '';
+    };
+
+    function taskNode(templateId, t, screen, openId) {
+      const node = $(templateId).content.cloneNode(true).firstElementChild;
+      const link = node.querySelector('.card-title');
+      link.textContent = t.title;
+      link.href = `#${screen}/${t.id}`;
+      node.classList.toggle('is-selected', t.id === openId);
+      node.classList.toggle('is-late', isLate(t));
+      node.classList.toggle('is-today', isToday(t));
+      node.classList.toggle('is-discarded', t.status === '폐기');
+      node.querySelector('.due-day').textContent = dayText(t);
+      const left = node.querySelector('.due-left');
+      if (left) left.textContent = leftText(t);
+      const who = node.querySelector('.card-assignee');
+      if (screen === 'my') who.remove();
+      else {
+        who.textContent = t.assignee || '담당자 없음';
+        who.classList.toggle('is-none', !t.assignee);
+      }
+      node.querySelector('.card-size').append(sizeNode(t));
+      // 팀 전체 업무의 카드에는 상태를 따로 쓰지 않고 열 제목으로 알린다
+      const status = node.querySelector('.card-status');
+      if (screen === 'my' || isDone(t)) status.append(statusNode(t, screen === 'my'));
+      else status.remove();
+      return node;
+    }
+
+    function drawBoard(screen, open, done, openId) {
+      const groups = COLUMNS.map(name => [name, open.filter(t => t.status === name)]);
+      const tabs = [...groups, [DONE, done]];
+      const opened = TASKS.find(t => t.id === openId);
+      if (!activeTab[screen]) {
+        const busy = tabs.find(([, tasks]) => tasks.length);
+        if (opened) activeTab[screen] = isDone(opened) ? DONE : opened.status;
+        else activeTab[screen] = groups[2][1].length || !busy ? '진행 중' : busy[0];
+      }
+      const active = activeTab[screen];
+
+      $(`${screen}-tabs`).replaceChildren(...tabs.map(([name, tasks]) => {
+        const tab = $('tpl-tab').content.cloneNode(true).firstElementChild;
+        tab.querySelector('.tab-name').textContent = name === DONE ? '끝남' : name;
+        tab.querySelector('.tab-count').textContent = tasks.length;
+        tab.querySelector('.late-count').textContent = lateText(tasks);
+        tab.setAttribute('aria-pressed', name === active);
+        tab.onclick = () => {
+          activeTab[screen] = name;
+          render();
+          $(`${screen}-tabs`).querySelector('[aria-pressed="true"]').focus();
+        };
+        return tab;
+      }));
+
+      $(`${screen}-board`).replaceChildren(...groups.map(([name, tasks]) => {
+        const column = $('tpl-column').content.cloneNode(true).firstElementChild;
+        column.classList.toggle('is-active', name === active);
+        column.dataset.status = name;
+        column.querySelector('.column-name').textContent = name;
+        column.querySelector('.column-count').textContent = tasks.length;
+        column.querySelector('.late-count').textContent = lateText(tasks);
+        column.querySelector('.cards').append(...(tasks.length
+          ? tasks.map(t => taskNode('tpl-card', t, screen, openId))
+          : [el('li', 'column-empty', '업무 없음')]));
+        return column;
+      }));
+
+      $(`${screen}-done`).classList.toggle('is-active', active === DONE);
+      $(`${screen}-done-count`).textContent = done.length;
+      $(`${screen}-done-list`).replaceChildren(...(done.length
+        ? (showAllDone[screen] ? done : done.slice(0, DONE_LIMIT)).map(t => taskNode('tpl-done', t, screen, openId))
+        : [el('li', 'column-empty', '업무 없음')]));
+      $(`${screen}-more`).hidden = showAllDone[screen] || done.length <= DONE_LIMIT;
+      $(`${screen}-more`).onclick = () => {
+        showAllDone[screen] = true;
+        render();
+        $(`${screen}-done-list`).children[DONE_LIMIT].querySelector('a').focus();
+      };
+    }
+
+    function drawLists(screen, openId) {
+      const pick = screen === 'my' ? ME : $('filter').value;
+      const shown = TASKS.filter(t => !pick || (t.assignee || '없음') === pick);
+      const open = shown.filter(t => !isDone(t)).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999'));
+      const done = shown.filter(isDone).sort((a, b) => b.ended.localeCompare(a.ended));
+      drawBoard(screen, open, done, openId);
+      if (screen === 'all') {
+        $('all-none').hidden = shown.length > 0;
+        ['all-tabs', 'all-board', 'all-done'].forEach(id => { $(id).hidden = !shown.length; });
+      }
+      const late = open.filter(isLate).length;
+      $(`${screen}-count`).textContent = screen === 'my' ? `남은 업무 ${open.length}개` : `업무 ${shown.length}개`;
+      if (late) $(`${screen}-count`).append(' · ', el('span', 'late-text', `지연 ${late}개`));
+
+      const counted = TASKS.filter(t => t.status !== '폐기');
+      const sum = list => list.reduce((n, t) => n + SIZES[t.size], 0);
+      const total = sum(counted), finished = sum(counted.filter(t => t.status === '완료'));
+      $('progress-rate').textContent = `${(finished / total * 100).toFixed(1)}%`;
+      $('progress-basis').textContent = `${total}점 중 ${finished}점 완료`;
+      $('progress-bar').replaceChildren(cells(finished, total));
+    }
+
+    function drawPanel(t, screen) {
+      const mine = t.assignee === ME;
+      const locked = isDone(t);
+      document.querySelectorAll('[data-field]').forEach(n => { n.textContent = t[n.dataset.field]; });
+      if (!t.description) document.querySelector('[data-field="description"]').textContent = '설명 없음';
+      $('panel-close').href = `#${screen}`;
+      $('edit-start').hidden = locked;
+      showEdit(false);
+      $('edit-title').value = t.title;
+      $('edit-description').value = t.description;
+
+      $('panel-status').replaceChildren(statusNode(t, mine));
+
+      if (locked) {
+        $('panel-assignee').textContent = t.assignee || '담당자 없음';
+        $('panel-due').textContent = dayText(t);
+        $('panel-size').replaceChildren(sizeNode(t));
+      } else {
+        const who = el('select');
+        who.setAttribute('aria-label', '담당자');
+        const none = new Option('담당자 없음', '');
+        none.disabled = t.status !== '할 일';
+        who.append(none, ...memberOptions());
+        who.value = t.assignee;
+        who.onchange = () => { who.value = t.assignee; notify('담당자를 바꿨습니다.'); };
+
+        const due = el('input');
+        due.type = 'date';
+        due.value = t.due;
+        due.setAttribute('aria-label', '마감일');
+        due.onchange = () => { due.value = t.due; notify('마감일을 바꿨습니다.'); };
+        const clear = el('button', 'btn-text', '비우기');
+        clear.type = 'button';
+        clear.disabled = !t.due || t.status === '진행 중' || t.status === '중단';
+        clear.onclick = () => notify('마감일을 비웠습니다.');
+        const left = el('span', `due-left${isLate(t) ? ' is-late' : isToday(t) ? ' is-today' : ''}`, leftText(t));
+
+        const size = el('select');
+        size.setAttribute('aria-label', '크기');
+        Object.keys(SIZES).forEach(s => size.append(new Option(s, s)));
+        size.value = t.size;
+        size.onchange = () => { size.value = t.size; notify('크기를 바꿨습니다.'); };
+
+        $('panel-assignee').replaceChildren(who);
+        $('panel-due').replaceChildren(due, clear, left);
+        $('panel-size').replaceChildren(cells(SIZES[t.size], 3), size);
+      }
+
+      $('panel-same-name').hidden = locked || !MEMBERS.includes(SAME_NAME);
+
+      // 설계서 6.3, 8.3, 8.4의 권한과 안내
+      const canDiscard = !locked && (mine || (!t.assignee && t.creator === ME));
+      $('panel-discard').hidden = !canDiscard;
+      $('discard-task').textContent = t.title;
+      const notes = [];
+      if (t.status === '폐기') notes.push('폐기한 업무는 수정하거나 되돌릴 수 없습니다.');
+      else if (t.status === '완료') notes.push(mine ? "수정하려면 '진행 중'으로 되돌려 주세요." : '담당자가 되돌려야 수정할 수 있습니다. 연락되지 않으면 고칠 일을 새 업무로 등록해 주세요.');
+      else {
+        if (!t.assignee) {
+          notes.push('상태를 바꾸려면 담당자를 먼저 정해 주세요.');
+          if (!canDiscard) notes.push('담당자가 없는 업무는 등록한 사람만 폐기할 수 있습니다.');
+        } else if (!mine) notes.push('상태 변경과 폐기는 담당자만 할 수 있습니다.');
+        if (t.status === '검토 중') notes.push('이 상태에서는 담당자를 비울 수 없습니다.');
+        if (t.status === '진행 중' || t.status === '중단') notes.push('이 상태에서는 담당자와 마감일을 비울 수 없습니다.');
+      }
+      $('panel-note').textContent = notes.join(' ');
+
+      const log = t.log.length ? t.log : ['아직 변경 기록이 없습니다.'];
+      $('panel-log').replaceChildren(...log.map(line => el('li', '', line)));
+    }
+
+    function showEdit(on) {
+      $('panel-view').hidden = on;
+      $('panel-edit').hidden = !on;
+    }
+
+    // 주소 예: #my, #all/5 (5번 업무의 상세 패널을 연 상태)
+    let lastScreen = '';
+    function render() {
+      const [name, id] = (location.hash.slice(1) || 'login').split('/');
+      const known = [...$('viewer-select').options].some(o => o.value === name);
+      const screen = known ? name : 'login';
+      const task = (screen === 'my' || screen === 'all') && TASKS.find(t => t.id === +id && (screen === 'all' || t.assignee === ME));
+      document.querySelectorAll('[data-screen]').forEach(n => { n.hidden = !n.dataset.screen.split(' ').includes(screen); });
+      document.querySelectorAll('[data-nav]').forEach(n => {
+        if (screen.startsWith(n.dataset.nav)) n.setAttribute('aria-current', 'page');
+        else n.removeAttribute('aria-current');
+      });
+      document.querySelectorAll('details[open]').forEach(d => { d.open = false; });
+      document.querySelectorAll('dialog[open]').forEach(d => d.close());
+      $('viewer-select').value = screen;
+      $('panel').hidden = !task;
+      document.body.classList.toggle('has-panel', !!task);
+      if (screen === 'my' || screen === 'all') drawLists(screen, task ? task.id : 0);
+      if (task) { drawPanel(task, screen); $('panel').scrollTop = 0; }
+      if (screen !== lastScreen) scrollTo(0, 0);
+      lastScreen = screen;
+    }
+
+    $('viewer-same-name').checked = false;
+    $('viewer-same-name').onchange = e => {
+      if (e.target.checked) MEMBERS.splice(1, 0, SAME_NAME);
+      else MEMBERS.splice(MEMBERS.indexOf(SAME_NAME), 1);
+      drawMembers();
+      render();
+    };
+    drawMembers();
+    addEventListener('hashchange', render);
+    $('viewer-select').onchange = e => { location.hash = e.target.value; };
+    $('filter').onchange = render;
+    $('show-unassigned').onclick = () => { $('filter').value = '없음'; location.hash = 'all'; };
+    $('show-all').onclick = () => { $('filter').value = ''; location.hash = 'all'; };
+    $('edit-start').onclick = () => showEdit(true);
+    $('edit-cancel').onclick = render;
+    $('panel-edit').onsubmit = e => { e.preventDefault(); render(); notify('제목과 설명을 저장했습니다.'); };
+    $('panel-discard').onclick = () => $('dialog-discard').showModal();
+    $('code-copy').onclick = () => { $('code-copied').textContent = '코드를 복사했습니다. (예시 화면이라 실제로 복사되지 않습니다)'; };
+    document.querySelectorAll('form[data-go]').forEach(f => {
+      f.noValidate = true;
+      f.onsubmit = e => {
+        e.preventDefault();
+        if (f.id === 'signup-form') {
+          const same = $('signup-password').value === $('signup-confirm').value;
+          $('signup-error').textContent = same ? '' : '비밀번호가 서로 다릅니다.';
+          $('signup-confirm').setAttribute('aria-invalid', !same);
+          if (!same) { $('signup-confirm').focus(); return; }
+        }
+        location.hash = f.dataset.go;
+      };
+    });
+    document.querySelectorAll('[data-open]').forEach(b => {
+      b.onclick = () => {
+        document.querySelectorAll('details[open]').forEach(d => { d.open = false; });
+        $('code-copied').textContent = '';
+        $(b.dataset.open).showModal();
+      };
+    });
+    document.querySelectorAll('[data-notice]').forEach(b => b.addEventListener('click', () => notify(b.dataset.notice)));
+    render();
+  </script>
+</body>
+</html>
