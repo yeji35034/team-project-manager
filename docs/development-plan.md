@@ -1,6 +1,7 @@
 # 팀플랜 첫 버전 개발 계획
 
 - 작성일: 2026-12-31
+- 수정일: 2027-01-01 (현재 단계의 범위와 작업 분담 추가)
 - 바탕 문서: [prd.md](prd.md), [features.md](features.md), [policies.md](policies.md), [ui-spec.md](ui-spec.md), [design-guide.md](design-guide.md), [architecture.md](architecture.md), [erd.md](erd.md), [api-spec.md](api-spec.md), `prototype/`
 - F01~F20, 권한1~5, 정책1~11은 [features.md](features.md), S·P·D는 [ui-spec.md](ui-spec.md)의 번호다. 이 문서의 작업은 **W**, 결정할 내용은 **Q**로 부른다.
 - **A**는 첫 사용 전 필수, **B**는 사용 시작 후 추가다. A를 모두 끝내고 실제 팀플에 쓰기 시작한 뒤 B를 만든다.
@@ -8,14 +9,52 @@
 - 기능의 자세한 규칙은 옮겨 적지 않았다. 이 문서와 바탕 문서가 다르면 바탕 문서를 따른다.
 - 개발 일정은 정하지 않았다. 날짜 대신 순서와 의존 관계만 적는다.
 
+## 현재 단계
+
+2027-01-01에 정했다. **업무 등록과 목록 조회만 구현한다.** 단계 1, 2(계정과 팀)보다 먼저 하는 예외이며, 나머지 작업의 순서와 완료 기준은 그대로다.
+
+### 범위
+
+| 관련 작업 | 이번에 하는 것 | 이번에 하지 않는 것 |
+|---|---|---|
+| W01, W02 | 프로젝트 구성, 화면에 필요한 공통 모양 | 이번 화면에 쓰지 않는 공통 요소 |
+| W03 | `/api` 전달, 공통 오류 응답 | 로그인 확인, CSRF |
+| W07 | 팀 이름과 팀원 보기(5.8). 등록 창의 담당자 목록에 필요 | 팀 만들기, 참여, 참여 코드 |
+| W09 | 업무 등록(5.10), 팀 전체 업무 목록(5.12) | 업무 상세(5.13) |
+| W10 | S5 기본 보드, D1 업무 등록 | P1 업무 상세 |
+
+- **저장:** `@Repository` 일반 클래스와 `ArrayList`만 쓴다. 서버를 끄면 데이터가 사라진다.
+- **사용자와 팀:** 인증이 없으므로 서버에 둔 예시 팀과 로컬 전용 임시 사용자를 쓴다. 팀원인지는 실제로 확인한다. [권한2]
+- **로컬 개발만 한다.** 인증과 CSRF 확인을 넣기 전에는 배포하지 않는다.
+- **응답 필드:** [api-spec.md](api-spec.md)를 그대로 따른다. 목록 응답에는 [4.3](#43-b-기능의-필드-제안)의 제안과 달리 B 필드도 넣는다. B 화면은 만들지 않는다.
+
+### 작업 분담
+
+| 담당 | 작업 |
+|---|---|
+| **AI** | 프로젝트 구성, DTO, Controller, 데이터 모델, 임시 Repository, 목록 조회 기능, 프론트엔드 |
+| **사용자** | 업무 등록 Service의 핵심 메서드 |
+
+AI는 사용자가 맡은 메서드를 완성하거나 수정하지 않는다. 이 메서드가 지킬 규칙은 [W09](#w09-업무-등록과-조회-api-f06-f07), [api-spec.md 5.10](api-spec.md#510-업무-등록), [erd.md 3.2](erd.md#32-업무와-변경-기록)에 있다.
+
+### 확인 방법
+
+- [ ] 목록 조회와 화면을 예시 데이터로 확인한다. 등록 메서드가 없어도 확인할 수 있다.
+- [ ] 등록 메서드를 작성한 뒤, 화면에서 등록한 업무가 '할 일' 열에 나오는지 확인한다.
+- [ ] W09와 W10의 확인 방법 중 이번 범위에 해당하는 것을 확인한다.
+
+### 다음 단계
+
+실제 MySQL·JPA 연결(W10-1)과 인증(W04~W06)을 진행한다.
+
 ## 1. 한눈에 보기
 
 | 단계 | 작업 | 끝나면 직접 확인할 수 있는 것 |
 |---|---|---|
-| 0. 준비 | W01~W03 | 브라우저에서 Next.js를 거쳐 Spring Boot와 MySQL까지 연결된다 |
+| 0. 준비 | W01~W03 | 브라우저에서 Next.js를 거쳐 Spring Boot까지 연결된다 |
 | 1. 계정 | W04~W06 | 가입하고 로그인, 로그아웃한다 |
 | 2. 팀 | W07~W08 | 두 사람이 참여 코드로 같은 팀에 들어온다 |
-| 3. 업무 | W09~W12 | 업무를 등록하고, 상세를 열고, 고치고, 변경 기록을 본다 |
+| 3. 업무 | W09~W12 (W10-1 포함) | 업무를 등록하고, MySQL에 저장하고, 고치고, 변경 기록을 본다 |
 | 4. 상태 | W13~W14 | 담당자가 상태를 바꾸고 폐기한다 |
 | 5. 내 업무 | W15 | 팀에 들어가면 내 업무가 먼저 보인다 |
 | 6. 팀 현황 | W16 | 진행률과 지연을 확인한다 |
@@ -36,7 +75,8 @@ flowchart LR
     W07 --> W09[W09 등록·조회 API]
     W08 --> W10[W10 등록·보기 화면]
     W09 --> W10
-    W09 --> W11[W11 수정·기록 API]
+    W09 --> W101[W10-1 DB 연동]
+    W101 --> W11[W11 수정·기록 API]
     W10 --> W12[W12 수정 화면]
     W11 --> W12
     W11 --> W13[W13 상태·폐기 API]
@@ -51,8 +91,8 @@ flowchart LR
     W19 --> B[W20~W24 B 기능]
 ```
 
-- **가장 먼저 이어지는 길:** W01 → W03 → W04 → W05 → W07 → W09 → W11 → W13. 여기가 늦어지면 뒤의 작업이 모두 늦어진다.
-- **함께 진행할 수 있는 것:** W01과 W02, W06과 W07, W10과 W11, W15와 W16. 단, 혼자 한다면 번호 순서대로 하는 것이 가장 단순하다.
+- **가장 먼저 이어지는 길:** W01 → W03 → W04 → W05 → W07 → W09 → W10-1 → W11 → W13. 여기가 늦어지면 뒤의 작업이 모두 늦어진다.
+- **함께 진행할 수 있는 것:** W01과 W02, W06과 W07, W10과 W10-1, W15와 W16. 단, 혼자 한다면 번호 순서대로 하는 것이 가장 단순하다.
 
 ### 1.1 설계 문서의 순서와 다른 점
 
@@ -62,6 +102,10 @@ flowchart LR
 |---|---|
 | 팀원 목록(`GET T`)을 7단계에서 W07로 | 업무를 등록하고 담당자를 고를 때 이미 필요하다 |
 | S5의 기본 보드를 6단계에서 W10으로 | 업무 상세(P1)는 보드 옆에 열린다. 보드가 없으면 3~4단계의 결과를 화면으로 확인할 수 없다. 진행률은 원래대로 6단계(W16)에 만든다 |
+
+### 1.2 저장 방식을 바꾸는 시점 (제안)
+
+W04~W10은 `ArrayList`로 저장해 화면과 API를 먼저 확인하고, **W10-1에서 MySQL로 바꾼다.** 변경 기록(W11)은 업무와 기록을 함께 저장하거나 함께 취소해야 하고 동시 수정도 막아야 하므로, 그 전에 DB가 필요하다. `ArrayList`의 데이터는 서버를 끄면 사라지므로 그전에는 실제 데이터를 넣지 않는다.
 
 ## 2. 개발 전에 결정할 내용
 
@@ -95,16 +139,16 @@ team-project-manager/
 ├─ prototype/                      그대로 보존. 화면의 기준으로만 쓴다
 ├─ design-captures/                그대로 보존
 │
-├─ frontend/                       Next.js (TypeScript)
-│  ├─ next.config.ts               /api 요청을 백엔드로 전달
+├─ frontend/                       Next.js (JavaScript)
+│  ├─ next.config.mjs              /api 요청을 백엔드로 전달
 │  ├─ app/
-│  │  ├─ layout.tsx, globals.css   글꼴, 디자인 변수
+│  │  ├─ layout.js, globals.css    글꼴, 디자인 변수
 │  │  ├─ login/, signup/           S1, S2
-│  │  ├─ teams/page.tsx            S3
+│  │  ├─ teams/page.js             S3
 │  │  ├─ teams/[teamId]/
-│  │  │  ├─ layout.tsx             팀 메뉴 (PC, 모바일)
-│  │  │  ├─ my/page.tsx            S4
-│  │  │  └─ tasks/page.tsx         S5
+│  │  │  ├─ layout.js              팀 메뉴 (PC, 모바일)
+│  │  │  ├─ my/page.js             S4
+│  │  │  └─ tasks/page.js          S5
 │  │  └─ password-reset/           S6, S7 (B)
 │  ├─ components/
 │  │  ├─ ui/                       버튼, 입력창, 창, 알림
@@ -112,23 +156,26 @@ team-project-manager/
 │  │  ├─ task/                     P1, D1, D3~D7
 │  │  └─ team/                     메뉴, D2, 같은 이름 안내
 │  ├─ lib/
-│  │  ├─ api/                      API 호출, CSRF 헤더, 오류 처리, 응답 타입
+│  │  ├─ api/                      fetch 호출, CSRF 헤더, 오류 처리
 │  │  └─ format/                   날짜, 남은 날, 상태와 크기 이름
 │  └─ public/fonts/                글꼴 파일과 라이선스
 │
-└─ backend/                        Spring Boot (Java 17)
+└─ backend/                        Spring Boot (Java 21, Gradle Groovy)
+   ├─ build.gradle
    └─ src/
       ├─ main/java/.../
-      │  ├─ auth/                  가입, 로그인, JWT, 토큰 차단, 시도 제한, 재설정(B)
-      │  ├─ user/                  사용자, 내 정보, 이름 변경(B)
-      │  ├─ team/                  팀, 소속, 참여 코드, 팀원 확인
-      │  ├─ task/                  업무, 변경 기록, 진행률
-      │  └─ common/                오류 응답, 보안 설정, 한국 날짜
+      │  ├─ controller/            AuthController, TeamController, TaskController 등
+      │  ├─ service/               권한, 업무 규칙, 계산, DTO 변환
+      │  ├─ repository/            처음에는 ArrayList, W10-1부터 JpaRepository
+      │  ├─ dto/                   요청과 응답 DTO
+      │  ├─ entity/                데이터 모델, 상태와 크기 enum
+      │  └─ config/                보안 설정, JWT 필터, 공통 오류 처리
       ├─ main/resources/           설정 파일. 비밀값은 넣지 않음
-      └─ test/java/.../            기능별 테스트
+      └─ test/java/.../            Service와 API 테스트
 ```
 
-- 백엔드의 기능 폴더마다 Controller, Service, Repository, Entity, DTO를 함께 둔다.
+- 5장과 6장의 코드 영역에 적은 `Task*`는 각 패키지에서 `Task`로 시작하는 클래스를 뜻한다. 예: `TaskController`, `TaskService`, `TaskRepository`
+- 클래스 구조와 문법은 `CLAUDE.md`의 '개발 업무 규칙'을 따른다.
 - `prototype/index.html`의 스크립트는 복사하지 않는다. `styles.css`의 변수와 모양만 옮긴다.
 
 ## 4. 모든 작업에 적용할 기준
@@ -142,17 +189,17 @@ team-project-manager/
 - [ ] 권한을 화면뿐 아니라 저장할 때도 확인한다.
 - [ ] 보류한 기능이나 '준비 중' 버튼이 없다.
 - [ ] **화면 작업:** PC와 모바일 너비에서 보았고, [design-guide.md 8.2](design-guide.md#82-점검표)의 점검표를 확인했다.
-- [ ] **테이블을 만든 작업:** `SHOW CREATE TABLE`의 결과가 [erd.md 2장](erd.md#2-테이블-상세)과 같다. CHECK, UNIQUE, 인덱스, 기본값도 본다.
+- [ ] **테이블을 만든 작업(W10-1부터):** `SHOW CREATE TABLE`의 결과가 [erd.md 2장](erd.md#2-테이블-상세)과 같다. CHECK, UNIQUE, 인덱스, 기본값도 본다.
 - [ ] 만들면서 규칙이 바뀌었으면 사용자의 결정을 받고 관련 문서도 고쳤다.
 
 ### 4.2 테스트 방법 (제안)
 
 | 대상 | 방법 |
 |---|---|
-| 상태표, 권한, 날짜, 진행률 | Service나 Entity의 자동 테스트. 오늘 날짜는 테스트에서 바꿀 수 있게 만든다 |
+| 상태표, 권한, 날짜, 진행률 | Service의 자동 테스트. 오늘 날짜는 테스트에서 바꿀 수 있게 만든다 |
 | 로그인, CSRF, 오류 응답 | 실제 요청 형태의 자동 테스트 |
-| CHECK, UNIQUE, 동시 저장 | 테스트용 MySQL 8.4 DB를 따로 만들어 자동 테스트. 다른 종류의 DB는 제약이 다르게 동작할 수 있어 쓰지 않는다 |
-| 화면 | TypeScript 검사와 빌드, 작업마다 적은 순서대로 브라우저에서 확인 |
+| CHECK, UNIQUE, 동시 저장 | W10-1부터 테스트용 MySQL 8.4 DB를 따로 만들어 자동 테스트. 다른 종류의 DB는 제약이 다르게 동작할 수 있어 쓰지 않는다 |
+| 화면 | 코드 검사(lint)와 빌드, 작업마다 적은 순서대로 브라우저에서 확인 |
 
 두 사람이 필요한 확인은 브라우저의 일반 창과 시크릿 창에 각각 로그인해서 한다.
 
@@ -166,39 +213,39 @@ team-project-manager/
 
 #### W01 백엔드 골격
 
-- **범위:** Spring Boot 4.x 프로젝트(Java 17), MySQL 8.4 연결, 환경 변수, `.gitignore`, 테스트용 DB. 기능은 만들지 않는다.
-- **참고 문서:** [architecture.md](architecture.md) 2장, 8장, 9.2 / [erd.md 6장](erd.md#6-jpa로-테이블을-만들-때-주의할-점)
+- **범위:** Spring Boot 4.1.x 프로젝트(Java 21, Gradle Groovy, Lombok), 패키지, `.gitignore`. 기능은 만들지 않는다. JPA와 MySQL은 W10-1에서 추가한다.
+- **참고 문서:** [architecture.md](architecture.md) 2장, 8장, 9.2
 - **코드 영역:** `backend/`, `.gitignore`
-- **먼저 할 일:** 없음. MySQL 8.4를 설치하고 팀플랜 전용 DB 계정을 만든다. 기존 MySQL과 포트가 겹치는지 확인한다.
+- **먼저 할 일:** Java 21 설치
 - **확인 방법**
-  - [ ] 서버가 켜지고 MySQL에 연결된다. DB를 끄면 연결 오류가 난다.
-  - [ ] 빈 테스트가 테스트용 DB에서 통과한다.
-  - [ ] DB 비밀번호와 `JWT_SECRET`이 Git에 올라갈 파일에 없다.
+  - [ ] Java 21로 빌드되고, DB 없이 서버가 켜진다.
+  - [ ] 빈 테스트가 통과한다.
+  - [ ] 빌드 결과와 비밀값을 둘 파일이 Git에서 제외된다.
 
 #### W02 프론트엔드 골격과 공통 모양
 
-- **범위:** Next.js 프로젝트(TypeScript), 글꼴, 디자인 변수, 공통 버튼·입력창·창·알림. 화면은 만들지 않는다.
+- **범위:** Next.js 프로젝트(App Router, JavaScript, npm), 글꼴, 디자인 변수, 공통 버튼·입력창·창·알림. 화면은 만들지 않는다.
 - **참고 문서:** [design-guide.md](design-guide.md) 3~6장 / [architecture.md](architecture.md) 2장, 9.3 / `prototype/styles.css`
-- **코드 영역:** `frontend/app/layout.tsx`, `globals.css`, `components/ui/`, `public/fonts/`
+- **코드 영역:** `frontend/app/layout.js`, `globals.css`, `components/ui/`, `public/fonts/`
 - **먼저 할 일:** Q2. Next.js 안정 버전이 Node.js 22를 지원하는지 공식 문서로 확인한다.
 - **확인 방법**
-  - [ ] 타입 검사와 빌드가 통과한다.
+  - [ ] 코드 검사(lint)와 빌드가 통과한다.
   - [ ] 버튼 5종류와 입력창의 기본·오류·쓸 수 없음 모양이 가이드와 같다.
   - [ ] 색을 변수로만 썼고, IBM Plex Sans KR로 보인다.
 
 #### W03 연결, 공통 오류, CSRF
 
-- **범위:** `/api` 전달, 오류 응답 형식, CSRF 토큰 받기(5.1), 화면의 API 호출 함수. 보안 설정의 기본값은 '로그인 필요'로 하고, 로그인 없이 쓰는 주소만 연다.
+- **범위:** `/api` 전달, 오류 응답 형식, CSRF 토큰 받기(5.1), 화면의 API 호출 함수(`fetch`). 보안 설정의 기본값은 '로그인 필요'로 하고, 로그인 없이 쓰는 주소만 연다.
 - **참고 문서:** [api-spec.md](api-spec.md) 1.2, 1.5, 5.1 / [architecture.md](architecture.md) 5.1, 8장, 9.1
-- **코드 영역:** `backend/.../common/`, `frontend/next.config.ts`, `frontend/lib/api/`
+- **코드 영역:** `config`, `dto`(오류 응답), `frontend/next.config.mjs`, `frontend/lib/api/`
 - **먼저 할 일:** W01, W02
 - **확인 방법**
   - [ ] `localhost:3000/api/auth/csrf`가 204로 답하고 `XSRF-TOKEN` 쿠키가 생긴다.
   - [ ] CSRF 토큰 없는 저장 요청은 403 `CSRF_INVALID`다. (자동 테스트)
-  - [ ] 로그인하지 않은 요청은 401 `UNAUTHENTICATED`이고 `code`, `message`, `fieldErrors`가 모두 있다.
+  - [ ] 로그인하지 않은 요청은 401 `UNAUTHENTICATED`이고 `code`, `message`, `fieldErrors`가 모두 있다. `ResponseStatusException`으로 보낸 오류도 같은 형식이다.
   - [ ] Spring Boot가 받는 사용자 IP가 Next.js 서버의 IP로 바뀌지 않는지 확인하고 방법을 기록했다. W05에 필요하다.
 
-> **중간 확인 0:** 세 프로그램이 이어져 있고, 오류가 정해진 형식으로 온다.
+> **중간 확인 0:** Next.js와 Spring Boot가 이어져 있고, 오류가 정해진 형식으로 온다.
 
 ### 단계 1. 계정
 
@@ -206,27 +253,27 @@ team-project-manager/
 
 - **범위:** 가입, 로그인, 로그아웃, 내 정보(5.2~5.5). JWT 쿠키와 인증 필터, 로그아웃한 토큰 차단, 만료된 차단 기록 정리. `GET /me`의 팀은 W07 전까지 빈 목록이다. 시도 제한은 W05에서 한다.
 - **참고 문서:** [api-spec.md](api-spec.md) 1.3, 5.2~5.5 / [erd.md](erd.md) 2.1, 2.7, 3.1 / [architecture.md](architecture.md) 6.1, 9.1 / [정책1], [정책7]
-- **코드 영역:** `backend/.../auth/`, `backend/.../user/`
+- **코드 영역:** 백엔드 `Auth*`, `User*`, `RevokedToken*`, `config`
 - **먼저 할 일:** W03, Q1
-- **테이블:** `users`, `revoked_tokens`
+- **저장할 데이터:** `users`, `revoked_tokens` (`ArrayList`)
 - **확인 방법 (자동 테스트)**
   - [ ] 가입하면 바로 로그인된다. 대소문자만 다른 이메일로는 다시 가입할 수 없다.
   - [ ] 비밀번호 7자, 65자, 한글, 공백은 막고 8자와 64자는 받는다.
   - [ ] 틀린 이메일과 틀린 비밀번호의 응답이 똑같다.
   - [ ] 로그아웃한 JWT, 만료된 JWT, 탈퇴한 사람의 JWT는 모두 401이다.
   - [ ] 응답에 이메일과 비밀번호 해시가 없다.
-  - [ ] JWT 쿠키가 `HttpOnly`이고 만료일이 없다.
+  - [ ] JWT 쿠키가 `HttpOnly`이고 만료일이 없다. `JWT_SECRET`이 Git에 올라갈 파일에 없다.
 
 #### W05 로그인 시도 제한 (F02)
 
 - **범위:** 같은 IP에서 같은 이메일로 연속 5번 틀리면 5분 제한. 참여 코드(W07)도 함께 쓸 수 있게 만든다.
 - **참고 문서:** [정책11] / [erd.md](erd.md) 2.6, 3.3 / [api-spec.md 5.3](api-spec.md#53-로그인) / [architecture.md 6.1](architecture.md#61-로그인과-로그아웃)
-- **코드 영역:** `backend/.../auth/`
+- **코드 영역:** 백엔드 `Auth*`, `AttemptLimit*`
 - **먼저 할 일:** W04, Q3
-- **테이블:** `attempt_limits`
+- **저장할 데이터:** `attempt_limits` (`ArrayList`)
 - **확인 방법 (자동 테스트)**
   - [ ] 1~4번째는 401, 5번째는 429다. 5분 안에는 맞는 비밀번호도 막고, 지나면 받는다.
-  - [ ] 요청이 실패로 끝나도 틀린 횟수가 DB에 남는다.
+  - [ ] 요청이 실패로 끝나도 틀린 횟수가 남는다.
   - [ ] 중간에 성공하면 횟수가 없어진다. 빈칸은 횟수로 세지 않는다.
   - [ ] 다른 이메일이나 다른 IP의 로그인은 막지 않는다.
 
@@ -251,9 +298,9 @@ team-project-manager/
 
 - **범위:** 팀 만들기, 코드로 참여, 팀과 팀원 보기, 참여 코드 보기(5.6~5.9). `GET /me`에 팀 목록 추가. 이후 모든 팀 API가 함께 쓸 팀원 확인.
 - **참고 문서:** [api-spec.md](api-spec.md) 5.5~5.9 / [erd.md](erd.md) 2.2, 2.3, 3.1 / [권한1], [권한2], [권한5], [정책11]
-- **코드 영역:** `backend/.../team/`, `backend/.../user/`
+- **코드 영역:** 백엔드 `Team*`, `TeamMember*`, `User*`
 - **먼저 할 일:** W05, Q4, Q5, Q6
-- **테이블:** `teams`, `team_members`
+- **저장할 데이터:** `teams`, `team_members` (`ArrayList`)
 - **확인 방법 (자동 테스트)**
   - [ ] 팀을 만들면 팀장이면서 팀원으로 저장되고, 코드는 정해진 글자의 8자리다.
   - [ ] 참여 코드가 겹치면 새 코드로 다시 저장한다.
@@ -283,9 +330,9 @@ team-project-manager/
 
 - **범위:** 업무 등록, 팀 전체 업무 목록, 업무 상세(5.10, 5.12, 5.13). 남은 날과 지연, 목록 순서, `availableActions` 계산을 포함한다. 진행률은 W16, 변경 기록은 W11에서 하고 그전에는 빈 목록을 보낸다.
 - **참고 문서:** [api-spec.md](api-spec.md) 4장, 5.10~5.13 / [erd.md](erd.md) 2.4, 3.2 / [정책2], [정책9]
-- **코드 영역:** `backend/.../task/`, `backend/.../common/`(한국 날짜)
+- **코드 영역:** 백엔드 `Task*`
 - **먼저 할 일:** W07
-- **테이블:** `tasks`
+- **저장할 데이터:** `tasks` (`ArrayList`)
 - **확인 방법 (자동 테스트)**
   - [ ] 제목만 보내면 `TODO`, `MEDIUM`으로 저장되고 등록한 사람이 남는다.
   - [ ] 담당자를 정해 등록하면 `had_assignee`가 `TRUE`다.
@@ -294,7 +341,6 @@ team-project-manager/
   - [ ] 마감일이 빠른 순, 없으면 뒤, 같으면 먼저 등록한 순이다.
   - [ ] `availableActions`가 [api-spec.md 4.4](api-spec.md#44-availableactions)의 표와 모두 같다.
   - [ ] 다른 팀의 업무와 없는 업무가 똑같은 404로 답한다.
-  - [ ] DB에 담당자 없는 `DOING`을 직접 넣으면 CHECK가 막는다.
 
 #### W10 업무 등록과 보기 화면 (D1, P1 보기, S5 기본 보드)
 
@@ -310,12 +356,28 @@ team-project-manager/
   - [ ] 너비 1500, 1300, 900, 400px에서 [ui-spec.md 4.2](ui-spec.md#42-pc와-모바일)의 배치로 바뀐다.
   - [ ] 백엔드를 끄면 빈 목록이 아니라 "불러오지 못했습니다"와 [다시 시도]가 나온다.
 
+#### W10-1 MySQL 연동
+
+- **범위:** JPA와 MySQL 연결, W04~W09의 데이터 모델을 `@Entity`로, Repository를 `JpaRepository`로 바꾸기, 환경 변수, 테스트용 DB. **API의 주소, 요청, 응답은 바꾸지 않는다.**
+- **참고 문서:** [erd.md](erd.md) 2장, 3장, 6장 / [architecture.md](architecture.md) 4장, 8장, 9.2
+- **코드 영역:** `entity`, `repository`, 관련 `service`, `build.gradle`, 설정 파일
+- **먼저 할 일:** W09. MySQL 8.4를 설치하고 팀플랜 전용 DB 계정을 만든다. 기존 MySQL과 포트가 겹치는지 확인한다.
+- **테이블:** `users`, `revoked_tokens`, `attempt_limits`, `teams`, `team_members`, `tasks`
+- **확인 방법**
+  - [ ] W04~W09의 자동 테스트가 테스트용 MySQL에서 모두 통과한다.
+  - [ ] 서버를 다시 켜도 계정, 팀, 업무가 남아 있다.
+  - [ ] 로그인과 참여 코드가 실패로 끝나도 틀린 횟수가 DB에 남는다. 트랜잭션이 횟수까지 취소하지 않는지 본다.
+  - [ ] 팀을 만들다가 소속 저장에 실패하면 팀도 남지 않는다.
+  - [ ] DB에 담당자 없는 `DOING`을 직접 넣으면 CHECK가 막는다. 같은 이메일과 같은 팀 소속은 UNIQUE가 막는다.
+  - [ ] 업무 목록을 조회할 때 업무 수만큼 담당자 조회가 늘지 않는다.
+  - [ ] DB 비밀번호가 Git에 올라갈 파일에 없다.
+
 #### W11 업무 수정과 변경 기록 API (F07, F08, F09)
 
 - **범위:** 제목·설명, 담당자, 마감일, 크기 변경(5.14~5.17), 변경 기록, 버전 비교와 409. 상세에 변경 기록을 채운다. **수정과 기록은 나누지 않고 함께 만든다.**
 - **참고 문서:** [api-spec.md](api-spec.md) 1.4, 5.14~5.17 / [erd.md](erd.md) 2.5, 3.2 / [architecture.md 6.4](architecture.md#64-두-사람이-같은-업무를-수정할-때) / [정책3], [정책5]
-- **코드 영역:** `backend/.../task/`
-- **먼저 할 일:** W09
+- **코드 영역:** 백엔드 `Task*`, `TaskHistory*`
+- **먼저 할 일:** W10-1
 - **테이블:** `task_histories`
 - **확인 방법 (자동 테스트)**
   - [ ] 담당자, 마감일, 크기를 바꾸면 기록이 정확히 1건 남는다. 제목과 설명, 같은 값은 남지 않는다.
@@ -347,7 +409,7 @@ team-project-manager/
 
 - **범위:** 상태 변경(5.18), 폐기(5.19), 끝난 시각(`endedAt`)과 끝난 업무의 순서.
 - **참고 문서:** [PRD 7.5](prd.md#75-상태) / [api-spec.md](api-spec.md) 5.18, 5.19 / [권한3], [권한4], [정책3]
-- **코드 영역:** `backend/.../task/`
+- **코드 영역:** 백엔드 `Task*`
 - **먼저 할 일:** W11
 - **확인 방법 (자동 테스트)**
   - [ ] 상태 6개에서 6개로 가는 36가지를 모두 확인한다. 상태 변경은 허용한 10가지만 되고, 폐기는 폐기 API로 할 일·검토 중·진행 중·중단에서만 된다.
@@ -378,7 +440,7 @@ team-project-manager/
 
 - **범위:** 내 업무 API(5.11), S4 보드, 카드의 상태 메뉴, 남은 업무와 지연의 수, 맡은 업무가 없을 때의 안내. 같은 이름 안내는 W17에서 한다.
 - **참고 문서:** [api-spec.md 5.11](api-spec.md#511-내-업무) / [ui-spec.md](ui-spec.md) 4.5, 5장 S4, 8.1 / 프로토타입 `#my`, `#my-empty`
-- **코드 영역:** `backend/.../task/`, `frontend/app/teams/[teamId]/my/`
+- **코드 영역:** 백엔드 `Task*`, `frontend/app/teams/[teamId]/my/`
 - **먼저 할 일:** W14. 보드와 상태 메뉴는 W10과 W14의 것을 다시 쓴다.
 - **확인 방법**
   - [ ] 팀에 들어가면 S4가 먼저 열리고, 내 업무만 나온다. 두 팀의 업무가 섞이지 않는다. (자동 테스트 포함)
@@ -395,7 +457,7 @@ team-project-manager/
 
 - **범위:** 팀 전체 업무 응답에 진행률 추가, 진행률 막대와 근거, 열·탭·화면의 지연 수, 빈 보드 안내.
 - **참고 문서:** [PRD 7.8](prd.md#78-팀-전체-업무와-진행-상황) / [api-spec.md 5.12](api-spec.md#512-팀-전체-업무) / [ui-spec.md](ui-spec.md) 4.5, 5장 S5, 8.1
-- **코드 영역:** `backend/.../task/`, `frontend/app/teams/[teamId]/tasks/`, `components/board/`
+- **코드 영역:** 백엔드 `Task*`, `frontend/app/teams/[teamId]/tasks/`, `components/board/`
 - **먼저 할 일:** W14
 - **확인 방법**
   - [ ] 완료 1점과 2점, 진행 중 3점, 중단 2점, 폐기 3점이면 37.5%, "8점 중 3점 완료"다. (자동 테스트)
@@ -462,7 +524,7 @@ team-project-manager/
 
 - **범위:** 재설정 API(5.21~5.23), 메일 발송, S6, S7, S1의 링크
 - **참고 문서:** [api-spec.md](api-spec.md) 5.21~5.23, 7장 / [erd.md 2.8](erd.md#28-password_reset_tokens-b) / [ui-spec.md](ui-spec.md) 5장 S6·S7, 8.5
-- **코드 영역:** `backend/.../auth/`, `frontend/app/password-reset/`
+- **코드 영역:** 백엔드 `Auth*`, `PasswordResetToken*`, `frontend/app/password-reset/`
 - **먼저 할 일:** W19, Q12, Q13
 - **테이블:** `password_reset_tokens`
 - **확인 방법**
@@ -476,7 +538,7 @@ team-project-manager/
 
 - **범위:** 5.12에 `memberWorkloads` 추가, S5 진행률 아래에 표시
 - **참고 문서:** [api-spec.md 5.12](api-spec.md#512-팀-전체-업무) / [ui-spec.md](ui-spec.md) 5장 S5 / [design-guide.md 7.3](design-guide.md#73-b-화면)
-- **코드 영역:** `backend/.../task/`, `frontend/app/teams/[teamId]/tasks/`
+- **코드 영역:** 백엔드 `Task*`, `frontend/app/teams/[teamId]/tasks/`
 - **먼저 할 일:** W19
 - **확인 방법**
   - [ ] [api-spec.md 5.12](api-spec.md#512-팀-전체-업무)의 예시와 같은 데이터로 같은 결과가 나온다. (자동 테스트)
@@ -487,7 +549,7 @@ team-project-manager/
 
 - **범위:** 삭제 API(5.20), 응답의 `canDelete`, P1의 [삭제], D7
 - **참고 문서:** [api-spec.md 5.20](api-spec.md#520-업무-삭제-b) / [erd.md 3.2](erd.md#32-업무와-변경-기록) / [ui-spec.md](ui-spec.md) 6.3, 7장 D7, 8.4
-- **코드 영역:** `backend/.../task/`, `frontend/components/task/`
+- **코드 영역:** 백엔드 `Task*`, `frontend/components/task/`
 - **먼저 할 일:** W19
 - **확인 방법**
   - [ ] 담당자가 한 번도 없었던 할 일을 등록한 사람만 지울 수 있다. (자동 테스트)
@@ -499,7 +561,7 @@ team-project-manager/
 
 - **범위:** 이름 변경 API(5.24), D8, S4의 같은 이름 안내에 [이름 변경] 추가
 - **참고 문서:** [api-spec.md 5.24](api-spec.md#524-이름-변경-b) / [ui-spec.md](ui-spec.md) 4.1, 7장 D8, 8.2 / [정책8]
-- **코드 영역:** `backend/.../user/`, `frontend/components/team/`
+- **코드 영역:** 백엔드 `User*`, `frontend/components/team/`
 - **먼저 할 일:** W19
 - **확인 방법**
   - [ ] 바꾼 이름이 두 팀과 지난 기록에 모두 보인다.
@@ -509,7 +571,7 @@ team-project-manager/
 
 - **범위:** 응답의 `dueSoon`, S4·S5·P1의 표시
 - **참고 문서:** [정책2] / [api-spec.md 4.2](api-spec.md#42-tasksummary) / [design-guide.md 6.4](design-guide.md#64-마감일과-지연)
-- **코드 영역:** `backend/.../task/`, `frontend/components/board/`, `components/task/`
+- **코드 영역:** 백엔드 `Task*`, `frontend/components/board/`, `components/task/`
 - **먼저 할 일:** W19
 - **확인 방법**
   - [ ] 4일 전은 아니고 3일 전부터 당일까지 표시된다. 다음 날에는 '지연'만 나온다. (자동 테스트)

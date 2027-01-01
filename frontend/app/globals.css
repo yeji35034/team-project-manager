@@ -1,0 +1,267 @@
+/* 팀플랜 공통 모양. prototype/styles.css에서 옮겼다.
+   색, 글자, 모양의 기준은 docs/design-guide.md이다. */
+
+:root {
+  /* 기본색 */
+  --bg: #fafaf7;
+  --surface: #ffffff;
+  --surface-hover: #f0f0ec;
+  --ink: #20222b;
+  --ink-hover: #3a3d49;
+  --text-sub: #565a66;
+  --line: #dadbdd;
+  --line-strong: #747885;
+  --disabled: #e4e5e8;
+  --backdrop: rgb(32 34 43 / 45%);
+
+  /* 강조색 */
+  --marker: #8ce8de;
+  --marker-soft: #dff6f3;
+  --danger: #b3261e;
+  --danger-hover: #8f1d17;
+  --danger-soft: #fbe9e7;
+
+  /* 상태별 색 */
+  --status-todo: #eceef1;
+  --status-review: #e9e4f7;
+  --status-doing: #dcebfa;
+  --status-paused: #ede6da;
+
+  --font: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2320222b' stroke-width='1.5'/%3E%3C/svg%3E");
+  --shadow: 0 8px 32px rgb(32 34 43 / 20%);
+  --radius: 6px;
+  --radius-column: 10px;
+  --radius-tag: 4px;
+  --tap: 40px;
+  --sidebar: 200px;
+  --panel: 400px;
+}
+
+/* 기본 */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.6 var(--font); }
+h1, h2, h3, p, ul, dl, dd { margin: 0; padding: 0; }
+ul { list-style: none; }
+h1, h2, h3 { font-weight: 700; line-height: 1.35; }
+h1 { font-size: 26px; }
+h2 { font-size: 20px; }
+h3 { font-size: 16px; }
+a { color: inherit; }
+button, select, summary { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* 버튼 */
+button { font: inherit; color: inherit; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap); padding: 6px 16px; background: var(--surface); border: 1px solid var(--ink); border-radius: var(--radius); color: var(--ink); font-weight: 600; line-height: 1.35; text-align: center; text-decoration: none; white-space: nowrap; }
+.btn:hover { background: var(--surface-hover); }
+.btn-primary { background: var(--ink); color: var(--surface); }
+.btn-primary:hover { background: var(--ink-hover); }
+.btn-text { padding: 4px 0; background: none; border: 0; font-weight: 600; line-height: 1.35; text-align: left; text-decoration: underline; text-underline-offset: 4px; }
+.btn-danger { border-color: var(--danger); color: var(--danger); }
+.btn-danger:hover { background: var(--danger-soft); }
+.btn-danger-fill { background: var(--danger); border-color: var(--danger); color: var(--surface); }
+.btn-danger-fill:hover { background: var(--danger-hover); }
+.btn:disabled, .btn-text:disabled { background: var(--disabled); border-color: transparent; color: var(--text-sub); text-decoration: none; cursor: not-allowed; }
+.btn-text:disabled { padding-inline: 8px; border-radius: var(--radius); }
+.actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+
+/* 입력창 */
+input, select, textarea { min-width: 0; min-height: var(--tap); padding: 6px 12px; background-color: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius); color: var(--ink); font: inherit; }
+input[type="checkbox"] { min-height: 0; vertical-align: -2px; }
+textarea { resize: vertical; }
+select { appearance: none; padding-right: 32px; background-image: var(--arrow); background-position: right 12px center; background-repeat: no-repeat; }
+[aria-invalid="true"] { border-color: var(--danger); }
+.form { display: grid; gap: 16px; }
+.field { display: grid; gap: 4px; }
+.hint { color: var(--text-sub); font-size: 14px; line-height: 1.5; }
+.error { color: var(--danger); font-size: 14px; line-height: 1.5; }
+.error:empty, .hint:empty { display: none; }
+.field + .hint, .field + .error { margin-top: -12px; }
+
+/* 상자와 안내 */
+.box { padding: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.info { margin-bottom: 20px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius); font-size: 14px; line-height: 1.5; }
+.code { padding: 12px; border: 1px dashed var(--line-strong); border-radius: var(--radius); font-size: 26px; font-weight: 700; line-height: 1.35; letter-spacing: 3px; text-align: center; }
+.empty { padding: 32px 16px; background: var(--surface); border: 1px dashed var(--line-strong); border-radius: var(--radius); text-align: center; }
+.empty .actions { justify-content: center; margin-top: 16px; }
+
+/* 이름 메뉴 */
+.menu { position: relative; }
+.menu-items { position: absolute; right: 0; z-index: 10; display: grid; min-width: 140px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius); }
+.menu-items > * { padding: 8px 16px; background: none; border: 0; text-align: left; text-decoration: none; }
+.menu-items > *:hover { background: var(--surface-hover); }
+.menu-up .menu-items { right: auto; left: 0; bottom: 100%; }
+
+/* S1 로그인, S2 가입 */
+.entry { display: grid; gap: 20px; width: min(100% - 32px, 380px); margin: 0 auto; padding: 56px 0; }
+.service-name { text-align: center; }
+.entry .form { padding: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.entry a { font-weight: 600; text-underline-offset: 4px; }
+.entry > p { text-align: center; }
+
+/* S3 내 팀 */
+.simple-header, .mobile-top { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.teams { display: grid; gap: 20px; width: min(100% - 32px, 760px); margin: 0 auto; padding: 32px 0; }
+.team-list { overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.team-list li + li { border-top: 1px solid var(--line); }
+.team-list a, .team-list button { display: block; width: 100%; padding: 16px 20px; background: none; border: 0; font-weight: 600; text-align: left; text-decoration: none; }
+.team-list a:hover, .team-list button:hover { background: var(--surface-hover); }
+.team-list :focus-visible { outline-offset: -4px; }
+.team-forms { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.team-forms .form { align-content: start; }
+.team-created { display: grid; gap: 16px; }
+
+/* S4, S5 틀 */
+.workspace { display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr); min-height: 100vh; }
+.sidebar { position: sticky; top: 0; display: flex; flex-direction: column; gap: 20px; height: 100vh; padding: 20px 16px; background: var(--surface); border-right: 1px solid var(--line); }
+.team-name { font-weight: 700; text-decoration: none; overflow-wrap: anywhere; }
+.team-name:hover { text-decoration: underline; text-underline-offset: 4px; }
+.nav { display: grid; gap: 4px; }
+.nav a { padding: 8px 12px; border-left: 3px solid transparent; text-decoration: none; }
+.nav a:hover { background: var(--surface-hover); }
+.nav a[aria-current] { background: var(--marker); border-left-color: var(--ink); font-weight: 600; }
+.sidebar-bottom { display: grid; gap: 12px; margin-top: auto; }
+.mobile-top, .mobile-nav { display: none; }
+.content { min-width: 0; padding: 20px; }
+.content-header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 20px; }
+.content-header p, .filter-count { color: var(--text-sub); }
+.late-text { color: var(--danger); font-weight: 700; }
+
+/* S5 진행률, 필터 */
+.progress { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-bottom: 20px; padding: 16px 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.progress h2 { flex-basis: 100%; }
+.progress-rate { font-size: 36px; line-height: 1.2; }
+.progress .cell { width: 16px; height: 16px; }
+.filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
+.filter-count { margin-left: auto; }
+.filter .hint { flex-basis: 100%; }
+
+/* 점수 막대 */
+.cells { display: inline-flex; flex-wrap: wrap; gap: 2px; }
+.cell { width: 10px; height: 10px; background: var(--surface); border: 1px solid var(--line-strong); }
+.cell.is-filled { background: var(--ink); border-color: var(--ink); }
+.size { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; white-space: nowrap; }
+
+/* 칸반보드 */
+.tabs { display: none; }
+.board { display: grid; grid-template-columns: repeat(4, minmax(200px, 1fr)); align-items: start; gap: 12px; }
+.column { padding: 10px; border-radius: var(--radius-column); }
+.column[data-status="할 일"] { background: var(--status-todo); }
+.column[data-status="검토 중"] { background: var(--status-review); }
+.column[data-status="진행 중"] { background: var(--status-doing); }
+.column[data-status="중단"] { background: var(--status-paused); }
+.column-title { margin: 2px 2px 10px; font-size: 16px; }
+.column-count { font-weight: 400; }
+.late-count { color: var(--danger); font-size: 14px; font-weight: 700; }
+.column-title .late-count { float: right; line-height: 22px; }
+.cards { display: grid; gap: 10px; }
+.column-empty { padding: 8px 2px; color: var(--text-sub); font-size: 14px; }
+
+/* 카드. 제목 링크가 카드 전체를 덮어 어디를 눌러도 상세가 열린다 */
+.card { position: relative; display: grid; gap: 8px; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.card-due { font-size: 14px; line-height: 1.5; }
+.due-left { color: var(--text-sub); font-size: 14px; }
+.is-late .due-left, .due-left.is-late, .is-today .due-left, .due-left.is-today { display: inline-block; margin-left: 2px; padding: 2px 6px; border-radius: var(--radius-tag); font-weight: 700; line-height: 1.35; }
+.is-late .due-left, .due-left.is-late { background: var(--danger); color: var(--surface); }
+.is-today .due-left, .due-left.is-today { background: var(--marker); color: var(--ink); }
+.card-title { font-size: 17px; font-weight: 600; line-height: 1.35; text-decoration: none; overflow-wrap: anywhere; }
+.card-title::after { position: absolute; inset: 0; border-radius: var(--radius); content: ""; }
+.card-title:focus-visible { outline: none; }
+.card-title:focus-visible::after { outline: 2px solid var(--ink); outline-offset: 2px; }
+.card-assignee { justify-self: start; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.card-assignee.is-none { padding: 1px 6px; border: 1px dashed var(--line-strong); border-radius: var(--radius-tag); white-space: nowrap; }
+.card-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.card-status select { position: relative; z-index: 1; }
+.card:hover, .done-row:hover { border-color: var(--line-strong); }
+.card.is-selected, .done-row.is-selected { background: var(--marker-soft); border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+
+/* 끝난 업무 */
+.done { margin-top: 32px; }
+.done h2 { margin-bottom: 12px; }
+.done h2 span { font-weight: 400; }
+.done-list { display: grid; gap: 8px; }
+.done > .btn-text { margin-top: 12px; }
+.done-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 80px 80px 104px; align-items: center; gap: 12px; min-height: 48px; padding: 8px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); font-size: 14px; line-height: 1.5; }
+#all-done-list .done-row { grid-template-columns: minmax(0, 1fr) 96px 80px 80px 60px; }
+.done-row .card-title { color: var(--text-sub); }
+.is-discarded .card-title { text-decoration: line-through; }
+
+/* 상태 표시. 테두리와 화살표가 있는 것만 바꿀 수 있다 */
+.status { display: inline-block; min-height: 0; padding: 4px 8px; border: 1px solid transparent; border-radius: var(--radius-tag); color: var(--ink); font-size: 14px; line-height: 1.5; white-space: nowrap; }
+select.status { padding-right: 26px; background-position: right 8px center; border-color: var(--line-strong); }
+.status option { background: var(--surface); }
+.status[data-status="할 일"] { background-color: var(--status-todo); }
+.status[data-status="검토 중"] { background-color: var(--status-review); border: 1px dashed var(--line-strong); }
+.status[data-status="진행 중"] { background-color: var(--status-doing); }
+.status[data-status="중단"] { background-color: var(--status-paused); }
+span.status[data-status="완료"], span.status[data-status="폐기"] { padding-inline: 0; }
+span.status[data-status="완료"]::before { content: "✓ "; }
+span.status[data-status="폐기"] { color: var(--text-sub); }
+
+/* P1 업무 상세 패널 */
+.panel { padding: 20px; background: var(--surface); border-left: 1px solid var(--line); }
+.panel:not([hidden]) { display: grid; align-content: start; gap: 20px; }
+.panel-top, .panel-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.panel-top { align-items: center; }
+.panel-top span, .panel-fields dt { color: var(--text-sub); font-size: 14px; }
+.panel-title h2 { padding-top: 6px; overflow-wrap: anywhere; }
+.panel-description { margin-top: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.panel-fields { display: grid; gap: 12px; }
+.panel-fields > div { display: grid; grid-template-columns: 88px minmax(0, 1fr); align-items: center; }
+.panel-fields dd { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.panel-fields .size { font-size: 16px; }
+.log { margin-top: 8px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.5; }
+.log li { padding: 8px 0; border-bottom: 1px solid var(--line); }
+#panel-discard { justify-self: start; }
+
+/* 창, 알림 */
+dialog { width: min(100% - 32px, 440px); max-height: calc(100vh - 32px); padding: 24px; color: inherit; background: var(--surface); border: 0; border-radius: var(--radius); box-shadow: var(--shadow); }
+dialog::backdrop { background: var(--backdrop); }
+.notice { position: fixed; left: 50%; bottom: 24px; z-index: 40; width: max-content; max-width: calc(100% - 32px); padding: 12px 16px; background: var(--ink); color: var(--surface); border-radius: var(--radius); transform: translateX(-50%); }
+
+/* 넓은 PC: 보드 옆에 패널 */
+@media (min-width: 1500px) {
+  .has-panel .workspace { grid-template-columns: var(--sidebar) minmax(0, 1fr) var(--panel); }
+  .panel { position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+}
+
+/* 그보다 좁은 화면: 보드 위에 겹침 */
+@media (max-width: 1499px) {
+  .panel { position: fixed; top: 0; right: 0; bottom: 0; z-index: 20; width: var(--panel); overflow-y: auto; box-shadow: var(--shadow); }
+}
+
+/* 1099px 이하: 상태 탭으로 한 열씩 */
+@media (max-width: 1099px) {
+  .tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-bottom: 12px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+  .tab { display: grid; align-content: start; justify-items: center; min-height: 76px; padding: 6px 2px; background: none; border: 0; border-bottom: 2px solid transparent; font-size: 14px; line-height: 1.5; white-space: nowrap; }
+  .tab:focus-visible { outline-offset: -4px; }
+  .tab[aria-pressed="true"] { background: var(--marker); border-bottom-color: var(--ink); font-weight: 700; }
+  .board { display: block; }
+  .column:not(.is-active), .done:not(.is-active) { display: none; }
+  .done { margin-top: 0; }
+  .column-title, .done h2 { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); } /* 탭과 겹치므로 화면 읽기 프로그램에만 남김 */
+}
+
+/* 모바일 */
+@media (max-width: 767px) {
+  :root { --tap: 44px; }
+  h1 { font-size: 24px; }
+  .btn-text, .menu summary, .menu-items > *, .status:is(select) { min-height: 44px; }
+  .btn-text, .menu summary { display: inline-flex; align-items: center; }
+  .workspace { display: block; padding-bottom: 68px; }
+  .sidebar { display: none; }
+  .mobile-top { display: flex; padding: 6px 16px; }
+  .mobile-nav { position: fixed; inset: auto 0 0; z-index: 15; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding: 8px 12px; background: var(--surface); border-top: 1px solid var(--line); }
+  .mobile-nav a { display: grid; place-items: center; min-height: 44px; border-top: 3px solid transparent; text-decoration: none; }
+  .mobile-nav a[aria-current] { background: var(--marker); border-top-color: var(--ink); font-weight: 600; }
+  .content { padding: 16px; }
+  .team-forms { grid-template-columns: 1fr; }
+  .done-row, #all-done-list .done-row { display: flex; flex-wrap: wrap; gap: 8px 14px; padding: 12px; }
+  .done-row .card-title { flex-basis: 100%; }
+  .done-row .card-status { margin-left: auto; }
+  .panel { width: 100%; border-left: 0; box-shadow: none; }
+  .has-panel { overflow: hidden; }
+  .notice { bottom: 80px; }
+}

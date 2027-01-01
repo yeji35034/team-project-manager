@@ -1,6 +1,7 @@
 # 팀플랜 첫 버전 아키텍처 설계서
 
 - 작성일: 2026-12-30
+- 수정일: 2026-12-31 (CLAUDE.md의 개발 업무 규칙 반영)
 - 바탕 문서: [prd.md](prd.md), [features.md](features.md), [ui-spec.md](ui-spec.md), `prototype/`
 - F01~F20, 권한1~5, 정책1~11은 [features.md](features.md), S·P·D는 [ui-spec.md](ui-spec.md)의 번호다. **A**는 첫 사용 전 필수, **B**는 사용 시작 후 추가다.
 - Next.js, Spring Boot, Spring Data JPA, MySQL로 요구사항을 구현하는 방법을 정리했다. 확정한 기술 결정과 아직 정하지 않은 내용은 [9장](#9-기술-결정)에 모았다.
@@ -39,21 +40,23 @@ MySQL ── 데이터 보관
 team-project-manager/
 ├─ docs/
 ├─ prototype/                 화면의 기준. 그대로 둔다
-├─ frontend/                  Next.js (TypeScript)
+├─ frontend/                  Next.js (JavaScript)
 │  ├─ app/                    주소별 화면
 │  ├─ components/             보드, 카드, 업무 패널, 창
 │  ├─ lib/api/                API 호출과 오류 처리
 │  └─ public/ 또는 fonts/     글꼴 파일
-└─ backend/                   Spring Boot
+└─ backend/                   Spring Boot (Gradle Groovy)
    └─ src/main/java/.../
-      ├─ auth/                가입, 로그인, JWT 확인과 차단, 시도 제한, 비밀번호 재설정(B)
-      ├─ user/                사용자, 이름 변경(B)
-      ├─ team/                팀, 소속, 참여 코드
-      ├─ task/                업무, 변경 기록, 진행률
-      └─ common/              오류 응답, 보안 설정, 한국 날짜
+      ├─ controller/          요청과 응답
+      ├─ service/             권한, 업무 규칙, 계산, DTO 변환
+      ├─ repository/          조회와 저장
+      ├─ dto/                 요청과 응답의 모양
+      ├─ entity/              데이터 모델, 상태와 크기 enum
+      └─ config/              보안 설정, JWT 필터, 공통 오류 처리 (제안)
 ```
 
-- 백엔드는 `controller`, `service`처럼 종류로 나누지 않고 기능별로 나눈다. 한 기능을 고칠 때 볼 파일이 한곳에 모인다.
+- 백엔드는 `controller`, `service`, `repository`, `dto`, `entity`로 나눈다. 같은 기능의 클래스는 `TaskController`, `TaskService`처럼 이름의 앞부분을 맞춰 찾기 쉽게 한다.
+- `config`는 다섯 패키지에 맞지 않는 보안 설정과 공통 오류 처리를 두는 곳이다.
 - 디자인은 `prototype/styles.css`의 변수와 모양을 옮겨 쓴다. 프로토타입의 스크립트는 예시 데이터로 움직이므로 복사하지 않고 React로 다시 만든다.
 
 ## 3. 백엔드 계층
@@ -66,16 +69,18 @@ team-project-manager/
 | 계층 | 하는 일 | 팀플랜의 예 |
 |---|---|---|
 | **Controller** | 요청을 받아 Service를 부르고 응답을 돌려준다. 규칙은 넣지 않는다 | `TaskController` |
-| **DTO** | 요청과 응답의 모양. 글자 수처럼 입력값만 보고 알 수 있는 조건을 검사한다 [정책1] | `ChangeStatusRequest`, `TaskResponse` |
-| **Service** | 권한과 규칙을 확인하고 여러 저장을 하나로 묶는다 (`@Transactional`) | `TaskService` |
-| **Entity** | 테이블과 연결된 객체. 자기 값만으로 판단할 수 있는 규칙을 가진다 | `Task`: 이 상태로 바꿀 수 있는가, 마감일을 비울 수 있는가 |
-| **Repository** | DB 조회와 저장 | `TaskRepository` |
+| **DTO** | 요청과 응답의 모양. 일반 class와 Lombok으로 만든다. 글자 수처럼 입력값만 보고 알 수 있는 조건을 검사한다 [정책1] | `ChangeStatusRequest`, `TaskResponse` |
+| **Service** | 권한과 비즈니스 규칙을 모두 확인하고 DTO와 Entity를 변환한다. DB 연동 후에는 여러 저장을 하나로 묶는다 (`@Transactional`) | `TaskService` |
+| **Entity** | 테이블과 연결된 객체. 의미가 분명한 수정 메서드로만 값을 바꾼다. 바꿔도 되는지는 Service가 먼저 확인한다 | `Task`: 상태 바꾸기, 마감일 바꾸기 |
+| **Repository** | 조회와 저장. DB 연동 전에는 `ArrayList`를 쓰는 일반 클래스, 연동 후에는 `JpaRepository` 인터페이스 | `TaskRepository` |
 
 **지킬 규칙**
 - Entity를 그대로 응답하지 않는다. 이메일이나 비밀번호 해시가 새어 나가지 않도록 필요한 값만 DTO에 담는다. [F01]
-- Service 안에서 DTO로 바꿔 돌려준다. 트랜잭션이 끝난 뒤 연관 데이터를 읽다가 생기는 오류를 막는다.
+- Service 안에서 getter와 `new` 생성자로 DTO를 만들어 돌려준다. 별도 Mapper는 쓰지 않는다. 트랜잭션이 끝난 뒤 연관 데이터를 읽다가 생기는 오류를 막는다.
 - 사용자와 팀은 화면이 보낸 값을 믿지 않는다. 로그인한 사용자는 서버가 확인한 JWT에서 얻고, 팀 소속은 매번 확인한다.
-- 오류는 `@RestControllerAdvice` 한곳에서 [5.1](#51-오류-응답)의 형식으로 바꾼다.
+- 간단한 비즈니스 오류는 `ResponseStatusException`으로 전달하고, `@RestControllerAdvice` 한곳에서 [5.1](#51-오류-응답)의 형식으로 바꾼다. `ResponseStatusException`에는 `code`, `fieldErrors`, 409의 최신 업무를 담을 칸이 없으므로, 이 값을 전달하는 방법은 공통 오류를 만들 때 정한다.
+- `@Transactional`은 `jakarta.transaction.Transactional`을 쓴다.
+- 클래스와 문법의 자세한 규칙은 `CLAUDE.md`의 '개발 업무 규칙'을 따른다.
 
 **예: '진행 중'으로 바꾸기 (F10)**
 
@@ -83,7 +88,7 @@ team-project-manager/
 2. `TaskService`가 팀원인지 확인한다. 아니면 404다. [권한2]
 3. 업무를 읽고, 화면이 보낸 버전과 같은지 비교한다. 다르면 409다. [정책3]
 4. 담당자인지 확인한다. 아니면 403이다. [권한3]
-5. `Task`가 허용된 변경인지, 마감일이 있는지 확인하고 상태를 바꾼다.
+5. `TaskService`가 허용된 변경인지, 마감일이 있는지 확인한 뒤 `Task`의 수정 메서드로 상태를 바꾼다.
 6. `TaskHistoryRepository`로 변경 기록을 저장한다.
 7. 업무와 기록이 모두 저장되면 `TaskResponse`를 돌려준다. 하나라도 실패하면 모두 취소한다. [F09]
 
@@ -282,7 +287,7 @@ JWT에는 사용자 ID, 토큰 번호, 만료 시각만 넣는다. JWT의 내용
 
 **연결 방법:** 브라우저는 항상 `localhost:3000`만 부른다. Next.js의 `rewrites` 설정이 `/api/*` 요청을 `localhost:8080/api/*`로 전달한다. 브라우저에게는 주소가 하나이므로 CORS 설정이 필요 없고, 로그인 쿠키도 그대로 오간다.
 
-**실행 순서:** MySQL → Spring Boot → Next.js. 브라우저에서 `localhost:3000`을 연다.
+**실행 순서:** MySQL → Spring Boot → Next.js. DB를 연동하기 전에는 MySQL과 DB 설정 없이 실행한다. 브라우저에서 `localhost:3000`을 연다.
 
 | 설정 | 쓰는 곳 | 예 |
 |---|---|---|
@@ -293,7 +298,7 @@ JWT에는 사용자 ID, 토큰 번호, 만료 시각만 넣는다. JWT의 내용
 
 - DB 비밀번호와 `JWT_SECRET`은 환경 변수나 Git에서 제외한 파일에만 둔다. 로컬과 배포 환경의 값을 다르게 한다. MySQL의 `root` 계정은 쓰지 않는다.
 - `NEXT_PUBLIC_`으로 시작하는 변수는 브라우저에 공개되므로 비밀값을 넣지 않는다.
-- 2026-12-30에 확인한 개발 컴퓨터에는 Java 17과 Node.js 22가 있다. MySQL 서버는 8.0과 9.6만 있으므로 **8.4 LTS를 새로 설치한다.** 기존 서버와 포트가 겹치지 않는지 확인하고, 3306이 아니면 `DB_URL`의 포트를 바꾼다.
+- 2026-12-30에 확인한 개발 컴퓨터에는 Java 17과 Node.js 22가 있다. **Java 21을 새로 설치한다.** MySQL 서버는 8.0과 9.6만 있으므로 DB를 연동하기 전에 **8.4 LTS를 새로 설치한다.** 기존 서버와 포트가 겹치지 않는지 확인하고, 3306이 아니면 `DB_URL`의 포트를 바꾼다.
 
 ## 9. 기술 결정
 
@@ -320,14 +325,16 @@ JWT에는 사용자 ID, 토큰 번호, 만료 시각만 넣는다. JWT의 내용
 
 ### 9.2 개발 환경 (확정)
 
-2026-12-30에 결정했다.
+2026-12-30에 결정하고, 2026-12-31에 Java, 빌드 도구, 프론트엔드 언어, 백엔드 폴더, DB 연동 시점을 바꿨다.
 
 | 항목 | 결정 | 이유 |
 |---|---|---|
-| Spring Boot | 4.x 최신 안정 버전, Java 17 | 보안 수정이 계속 나온다. 3.x 예제의 일부 설정은 고쳐야 할 수 있다 |
+| Spring Boot | 4.1.x의 안정 버전, Java 21 | 보안 수정이 계속 나온다. 3.x 예제의 일부 설정은 고쳐야 할 수 있다 |
+| 빌드와 보조 도구 | Gradle Groovy, Lombok | getter와 생성자를 반복해서 쓰지 않는다 |
 | MySQL | 8.4 LTS | 장기 지원 버전이다. 8.0은 2026년 4월에 지원이 끝났다 |
-| 프론트엔드 언어 | TypeScript | API 응답과 화면 코드가 어긋나는 것을 실행 전에 찾는다 |
-| 폴더 | 한 저장소에 `frontend/`, `backend/`. 백엔드는 기능별 | 한 기능의 파일이 한곳에 모인다 |
+| 프론트엔드 | App Router, JavaScript, CSS, npm | 별도의 타입 문법 없이 단순하게 만든다. 응답 필드가 어긋나도 실행 전에 알 수 없으므로 화면에서 확인한다 |
+| 폴더 | 한 저장소에 `frontend/`, `backend/`. 백엔드는 `controller`, `service`, `repository`, `dto`, `entity` | 계층마다 하는 일이 분명하다 |
+| DB 연동 시점 | 처음에는 `ArrayList`로 저장하고, 업무 수정을 만들기 전에 MySQL로 바꿈 (시점은 제안) | 화면과 API를 먼저 확인한다. 변경 기록과 동시 수정에는 DB의 트랜잭션이 필요하다 |
 | 테이블 관리 | 실제 사용 후에도 JPA 자동 | 별도 도구 없이 Entity에 맞춰 테이블을 만들고 바꾼다 |
 
 **JPA 자동 방식을 쓸 때 주의할 점**
@@ -350,10 +357,10 @@ JWT에는 사용자 ID, 토큰 번호, 만료 시각만 넣는다. JWT의 내용
 
 | 순서 | 백엔드 | 프론트엔드 |
 |---|---|---|
-| 0 | 프로젝트, MySQL 연결, 공통 오류 응답 | 프로젝트, 공통 스타일, API 전달 |
+| 0 | 프로젝트, 공통 오류 응답 | 프로젝트, 공통 스타일, API 전달 |
 | 1 | F01, F02, JWT 필터, 토큰 차단, CSRF, 시도 제한 | S1, S2, CSRF 헤더 처리 |
 | 2 | F03, F04, F05, 팀원 확인 | S3, D2 |
-| 3 | F06~F09, 버전 비교 | D1, P1, D5, D6 |
+| 3 | F06, 업무 조회, MySQL 연동, F07~F09, 버전 비교 | D1, P1, D5, D6 |
 | 4 | F10, F11 | 상태 메뉴, D3, D4 |
 | 5 | F12 | S4 |
 | 6 | F13, F14 | S5, 진행률 |

@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: teamplan
+  jackson:
+    datatype:
+      enum:
+        # 크기를 1 같은 숫자로 보내면 거절한다
+        fail-on-numbers-for-enums: true
+
+server:
+  # 현재 PC에서만 접속할 수 있다
+  address: 127.0.0.1
+  port: 8080
+
+teamplan:
+  # 로그인을 만들기 전까지 쓰는 로컬 전용 사용자 (1 김하나, 2 박준서, 3 이서연, 5 최민지)
+  dev-user-id: 1
